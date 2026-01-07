@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ball Sort Puzzle - A fun and addictive color sorting puzzle game">
+    <meta name="keywords" content="ball sort, puzzle game, brain teaser, color sorting">
+    <title>Ball Sort Puzzle - Play Online Free</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .stat {
+            background: #f0f0f0;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .stat-value {
+            color: #667eea;
+        }
+
+        .containers {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .container {
+            width: 80px;
+            height: 280px;
+            background: linear-gradient(to bottom, #f8f9fa 0%, #e9ecef 100%);
+            border: 3px solid #dee2e6;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .container.selected {
+            border-color: #667eea;
+            border-width: 4px;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .container-number {
+            position: absolute;
+            bottom: -25px;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #666;
+        }
+
+        .ball {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 3px 0;
+            box-shadow: inset -2px -2px 5px rgba(0,0,0,0.2),
+                        inset 2px 2px 5px rgba(255,255,255,0.5);
+            animation: drop 0.3s ease-out;
+        }
+
+        @keyframes drop {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-restart {
+            background: #ff6b6b;
+        }
+
+        .btn-restart:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .btn-next {
+            background: #51cf66;
+        }
+
+        .btn-next:hover {
+            background: #40c057;
+            transform: translateY(-2px);
+        }
+
+        .btn-undo {
+            background: #ffa94d;
+        }
+
+        .btn-undo:hover {
+            background: #ff922b;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button:disabled:hover {
+            transform: none;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #666;
+            min-height: 30px;
+        }
+
+        .win-message {
+            color: #51cf66;
+            font-weight: bold;
+            font-size: 1.5em;
+            animation: bounce 0.5s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+        }
+
+        .keyboard-hint {
+            background: #e7f5ff;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .stats {
+                gap: 15px;
+                font-size: 1em;
+            }
+            
+            .container {
+                width: 60px;
+                height: 220px;
+                gap: 10px;
+            }
+            
+            .ball {
+                width: 40px;
+                height: 40px;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🎮 Ball Sort Puzzle</h1>
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-label">Level:</span>
+                    <span class="stat-value" id="level">1</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Moves:</span>
+                    <span class="stat-value" id="moves">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="containers" id="containers"></div>
+
+        <div class="message" id="message"></div>
+
+        <div class="buttons">
+            <button class="btn-undo" id="undoBtn" onclick="undo()">↩️ Undo (U)</button>
+            <button class="btn-restart" onclick="restartLevel()">🔄 Restart (R)</button>
+            <button class="btn-next" id="nextBtn" onclick="nextLevel()" style="display:none;">➡️ Next Level (N)</button>
+        </div>
+
+        <div class="instructions">
+            <h3>How to Play:</h3>
+            <ul>
+                <li><strong>Mouse:</strong> Click a container to select it, then click another to move balls</li>
+                <li><strong>Keyboard:</strong> Type container numbers (1, 2, 3...) to select and move</li>
+                <li>All same-colored balls stacked together will move as a group</li>
+                <li>You can only move balls onto the same color or to an empty container</li>
+                <li>Sort all balls so each container has only one color</li>
+            </ul>
+            <div class="keyboard-hint">
+                <strong>⌨️ Keyboard Shortcuts:</strong> U = Undo | R = Restart | N = Next Level | 1-9 = Select Container
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const colors = ['#ff6b6b', '#4dabf7', '#51cf66', '#ffd43b', '#ff922b', '#9775fa', '#a0522d', '#495057', '#e0e0e0', '#ff6347'];
+        
+        let level = 1;
+        let moves = 0;
+        let containers = [];
+        let selectedContainer = null;
+        let moveHistory = [];
+        const containerCapacity = 4;
+
+        // Load saved progress from localStorage
+        function loadProgress() {
+            const saved = localStorage.getItem('ballSortProgress');
+            if (saved) {
+                const data = JSON.parse(saved);
+                return data.level || 1;
+            }
+            return 1;
+        }
+
+        // Save progress to localStorage
+        function saveProgress() {
+            localStorage.setItem('ballSortProgress', JSON.stringify({ level }));
+        }
+
+        function initGame(lvl) {
+            level = lvl;
+            moves = 0;
+            moveHistory = [];
+            selectedContainer = null;
+            
+            const numColors = Math.min(3 + level - 1, 10);
+            const numContainers = numColors + 1;
+            
+            // Create balls
+            let balls = [];
+            for (let i = 0; i < numColors; i++) {
+                for (let j = 0; j < containerCapacity; j++) {
+                    balls.push(colors[i]);
+                }
+            }
+            
+            // Shuffle
+            balls.sort(() => Math.random() - 0.5);
+            
+            // Distribute into containers
+            containers = [];
+            for (let i = 0; i < numColors; i++) {
+                containers.push(balls.slice(i * containerCapacity, (i + 1) * containerCapacity));
+            }
+            containers.push([]); // Empty container
+            
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            document.getElementById('level').textContent = level;
+            document.getElementById('moves').textContent = moves;
+            document.getElementById('undoBtn').disabled = moveHistory.length === 0;
+            
+            const containersDiv = document.getElementById('containers');
+            containersDiv.innerHTML = '';
+            
+            containers.forEach((container, index) => {
+                const containerDiv = document.createElement('div');
+                containerDiv.className = 'container';
+                if (selectedContainer === index) {
+                    containerDiv.classList.add('selected');
+                }
+                containerDiv.onclick = () => selectContainer(index);
+                
+                container.forEach(color => {
+                    const ball = document.createElement('div');
+                    ball.className = 'ball';
+                    ball.style.background = `radial-gradient(circle at 30% 30%, ${color}, ${adjustBrightness(color, -30)})`;
+                    containerDiv.appendChild(ball);
+                });
+                
+                const number = document.createElement('div');
+                number.className = 'container-number';
+                number.textContent = index + 1;
+                containerDiv.appendChild(number);
+                
+                containersDiv.appendChild(containerDiv);
+            });
+            
+            checkWin();
+        }
+
+        function adjustBrightness(color, percent) {
+            const num = parseInt(color.replace('#', ''), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            return '#' + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                (B < 255 ? B < 1 ? 0 : B : 255))
+                .toString(16).slice(1);
+        }
+
+        function selectContainer(index) {
+            if (selectedContainer === null) {
+                if (containers[index].length > 0) {
+                    selectedContainer = index;
+                    updateDisplay();
+                }
+            } else {
+                if (selectedContainer === index) {
+                    selectedContainer = null;
+                    updateDisplay();
+                } else {
+                    moveBalls(selectedContainer, index);
+                }
+            }
+        }
+
+        function countConsecutiveBalls(container) {
+            if (container.length === 0) return 0;
+            
+            const topColor = container[container.length - 1];
+            let count = 0;
+            
+            for (let i = container.length - 1; i >= 0; i--) {
+                if (container[i] === topColor) {
+                    count++;
+                } else {
+                    break;
+                }
+            }
+            
+            return count;
+        }
+
+        function canMove(from, to) {
+            if (containers[from].length === 0) return false;
+            if (containers[to].length >= containerCapacity) return false;
+            
+            const ballsToMove = countConsecutiveBalls(containers[from]);
+            const spaceAvailable = containerCapacity - containers[to].length;
+            
+            if (ballsToMove > spaceAvailable) return false;
+            
+            if (containers[to].length === 0) return true;
+            
+            const fromBallColor = containers[from][containers[from].length - 1];
+            const toBallColor = containers[to][containers[to].length - 1];
+            
+            return fromBallColor === toBallColor;
+        }
+
+        function moveBalls(from, to) {
+            if (canMove(from, to)) {
+                const ballsToMove = countConsecutiveBalls(containers[from]);
+                const movedBalls = [];
+                
+                for (let i = 0; i < ballsToMove; i++) {
+                    const ball = containers[from].pop();
+                    movedBalls.push(ball);
+                }
+                
+                movedBalls.reverse();
+                containers[to].push(...movedBalls);
+                
+                moveHistory.push({from, to, count: ballsToMove});
+                moves++;
+                selectedContainer = null;
+                updateDisplay();
+            } else {
+                selectedContainer = null;
+                document.getElementById('message').textContent = '❌ Invalid move!';
+                setTimeout(() => {
+                    document.getElementById('message').textContent = '';
+                }, 1500);
+                updateDisplay();
+            }
+        }
+
+        function undo() {
+            if (moveHistory.length > 0) {
+                const lastMove = moveHistory.pop();
+                const movedBalls = [];
+                
+                for (let i = 0; i < lastMove.count; i++) {
+                    const ball = containers[lastMove.to].pop();
+                    movedBalls.push(ball);
+                }
+                
+                movedBalls.reverse();
+                containers[lastMove.from].push(...movedBalls);
+                
+                moves--;
+                selectedContainer = null;
+                updateDisplay();
+            }
+        }
+
+        function checkWin() {
+            let solved = true;
+            for (let container of containers) {
+                if (container.length === 0) continue;
+                if (container.length !== containerCapacity) {
+                    solved = false;
+                    break;
+                }
+                const firstColor = container[0];
+                if (!container.every(ball => ball === firstColor)) {
+                    solved = false;
+                    break;
+                }
+            }
+            
+            if (solved) {
+                document.getElementById('message').className = 'message win-message';
+                document.getElementById('message').textContent = '🎉 Level Complete!';
+                document.getElementById('nextBtn').style.display = 'inline-block';
+                saveProgress();
+            } else {
+                document.getElementById('nextBtn').style.display = 'none';
+            }
+        }
+
+        function restartLevel() {
+            initGame(level);
+            document.getElementById('message').textContent = '';
+        }
+
+        function nextLevel() {
+            initGame(level + 1);
+            document.getElementById('message').textContent = '';
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            
+            // Number keys for container selection
+            if (key >= '1' && key <= '9') {
+                const containerIndex = parseInt(key) - 1;
+                if (containerIndex < containers.length) {
+                    selectContainer(containerIndex);
+                }
+            }
+            // Keyboard shortcuts
+            else if (key === 'u') {
+                undo();
+            }
+            else if (key === 'r') {
+                restartLevel();
+            }
+            else if (key === 'n') {
+                const nextBtn = document.getElementById('nextBtn');
+                if (nextBtn.style.display !== 'none') {
+                    nextLevel();
+                }
+            }
+            // Escape to deselect
+            else if (key === 'escape') {
+                selectedContainer = null;
+                updateDisplay();
+            }
+        });
+
+        // Initialize game - load saved progress or start at level 1
+        const savedLevel = loadProgress();
+        initGame(savedLevel);
+    </script>
+</body>
+</html>
